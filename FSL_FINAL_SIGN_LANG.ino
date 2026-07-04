@@ -26,12 +26,12 @@
 #include <EEPROM.h>
 #include <WiFi.h>
 #include <HTTPClient.h>
+// sign lang
+const char* ssid     = "GlobeAtHome_E5003";
+const char* password = "CB6069C3";
+const char* apiURL   = "http://192.168.254.199:5000/api/transcript"; //kani ilisan
 
-const char* ssid     = "KurtTyler";
-const char* password = "Pandemaca0";
-const char* apiURL   = "http://192.168.1.3:5000/api/transcript";
-
-// --- EEPROM Configuration ---
+// --- EEPROM Configuration --- 
 #define EEPROM_SIZE    64
 #define EEPROM_MAGIC   0xCAFE
 #define ADDR_MAGIC     0
@@ -65,7 +65,6 @@ const char* stateNames[4] = { "FLAT", "HALF", "BENT", "NONE" };
 // --- Gesture Struct ---
 struct Gesture {
   const char* phrase;
-  const char* description;
   FingerState states[MATCH_COUNT];  // [PINKY, MIDDLE, INDEX]
   bool        isPause;              // true = toggles pause, never fires as a phrase
 };
@@ -78,28 +77,27 @@ struct Gesture {
 const int GESTURE_COUNT = 18;
 Gesture gestures[GESTURE_COUNT] = {
   // --- PAUSE (must be first) ---
-  { "Pause",               "Bend Index only",               { FLAT, FLAT, BENT }, true  },
+  { "Pause",                        { FLAT, FLAT, BENT }, true  },
 
   // --- PHRASE GESTURES ---
-  { "Kamusta",             "Wave / open hand",              { FLAT, FLAT, FLAT }, false },
-  { "Mahal Kita",          "Middle bent",                   { FLAT, BENT, FLAT }, false },
-  { "Bakit",               "Middle + Index bent",           { FLAT, BENT, BENT }, false },
-  { "Pasensya",            "All active fingers bent",       { BENT, BENT, BENT }, false },
-  { "Kyle",                "Letter F sign",                 { FLAT, FLAT, HALF }, false },
-  { "Regulus",             "Letter X sign",                 { BENT, BENT, HALF }, false },
-  { "Kami ay mga",         "Bent Pinky + Middle",           { BENT, BENT, FLAT }, false },
-  { "Studyante sa UC",     "Peace sign (Middle+Index up)",  { BENT, FLAT, FLAT }, false },
+  { "Palakpakan",                  { FLAT, FLAT, FLAT }, false },
+  { "Mahal Kita",                  { FLAT, BENT, FLAT }, false },
+  { "Bakit",                       { FLAT, BENT, BENT }, false },
+  { "Pasensya",                    { BENT, BENT, BENT }, false },
+  // { "Kyle",                     { FLAT, FLAT, HALF }, false },
+  // { "Regulus",                  { BENT, BENT, HALF }, false },
+  { "Kami ay mga",                 { BENT, BENT, FLAT }, false },
+  { "Estudyante sa UC",            { BENT, FLAT, FLAT }, false },
 
-  // --- WEB BASE (matched server-side, not by sensor) ---
-  { "Mabuti",                "WEB BASE",  { NONE, NONE, NONE }, false },
-  { "Ayos lang",             "WEB BASE",  { NONE, NONE, NONE }, false },
-  { "Oo",                    "WEB BASE",  { NONE, NONE, NONE }, false },
-  { "Ang pangalan ko ay si", "WEB BASE",  { NONE, NONE, NONE }, false },
-  { "San ka nakatira?",      "WEB BASE",  { NONE, NONE, NONE }, false },
-  { "Kamusta ka?",           "WEB BASE",  { NONE, NONE, NONE }, false },
-  { "Salamat",               "WEB BASE",  { NONE, NONE, NONE }, false },
-  { "Siya ay si",            "WEB BASE",  { NONE, NONE, NONE }, false },
-  { "Hindi",                 "WEB BASE",  { NONE, NONE, NONE }, false },
+  { "Naiintindihan ko",            { NONE, NONE, NONE }, false },
+  { "Ayos lang",                   { NONE, NONE, NONE }, false },
+  { "Oo",                          { NONE, NONE, NONE }, false },
+  { "Hindi",                       { NONE, NONE, NONE }, false },
+  { "San ka nakatira?",            { NONE, NONE, NONE }, false },
+  { "Kamusta ka?",                 { NONE, NONE, NONE }, false },
+  { "Salamat",                     { NONE, NONE, NONE }, false },
+  { "Siya ay si",                  { NONE, NONE, NONE }, false },
+  { "Ang pangalan ko ay si",       { NONE, NONE, NONE }, false },
 };
 
 // --- Timing ---
@@ -240,15 +238,14 @@ void tickLiveMode() {
 
 void sendPhraseToAPI(const char* phrase) {
   if (!wifiConnected) return;  // Skip if offline
-  
+
   HTTPClient http;
   http.begin(apiURL);
   http.addHeader("Content-Type", "application/json");
-  String payload = "{\"description\"😕"" + String(phrase) + "\"}";
+  String payload = "{\"description\":\"" + String(phrase) + "\"}";
   http.POST(payload);
   http.end();
 }
-
 // ================================================================
 //  SETUP
 // ================================================================
